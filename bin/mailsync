@@ -29,6 +29,13 @@ tty -s || (echo "dummy" | gpg --sign --batch --pinentry-mode error -o /dev/null 
 
 export GPG_TTY="$(tty)"
 
+# Log to /dev/tty when interactive, stdout when not (e.g. launchd/cron)
+if tty -s; then
+	log() { echo "$@" >/dev/tty; }
+else
+	log() { echo "$@"; }
+fi
+
 [ -n "$MBSYNCRC" ] && alias mbsync="mbsync -c $MBSYNCRC" || MBSYNCRC="$HOME/.mbsyncrc"
 [ -n "$MPOPRC" ] || MPOPRC="$HOME/.config/mpop/config"
 
@@ -66,11 +73,11 @@ syncandnotify() {
 	newcount=$(echo "$new" | sed '/^\s*$/d' | wc -l)
 	case 1 in
 		$((newcount > 5)) )
-			echo "$newcount new mails for $2." >/dev/tty
+			log "$newcount new mails for $2."
 			[ -z "$MAILSYNC_MUTE" ] && notify "New Mail!" "📬 $newcount new mails in \`$2\` account."
 			;;
 		$((newcount > 0)) )
-			echo "$newcount new mail(s) for $2." >/dev/tty
+			log "$newcount new mail(s) for $2."
 			[ -z "$MAILSYNC_MUTE" ] &&
 			for file in $new; do
 				# Extract and decode subject and sender from mail.
