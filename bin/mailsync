@@ -11,6 +11,22 @@
 # issues. It also should at least be compatible with Linux (and maybe BSD) with
 # Xorg and MacOS as well.
 
+# Parse flags
+verbose=0
+while getopts "v" opt; do
+	case $opt in
+		v) verbose=1 ;;
+		*) ;;
+	esac
+done
+shift $((OPTIND - 1))
+
+if [ "$verbose" -eq 1 ]; then
+	quietflag=""
+else
+	quietflag="-q"
+fi
+
 # Run only if not already running in other instance
 pgrep mbsync >/dev/null && { echo "mbsync is already running."; exit ;}
 
@@ -63,8 +79,8 @@ esac
 # Check account for new mail. Notify if there is new content.
 syncandnotify() {
 	case "$1" in
-		imap) mbsync -q "$2" ;;
-		pop) mpop -q "$2" ;;
+		imap) mbsync $quietflag "$2" ;;
+		pop) mpop $quietflag "$2" ;;
 	esac || return 1
 	new=$(find\
 		"$HOME/.local/share/mail/$2/"[Ii][Nn][Bb][Oo][Xx]/new/ \
