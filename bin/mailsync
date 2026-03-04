@@ -22,7 +22,7 @@ done
 shift $((OPTIND - 1))
 
 if [ "$verbose" -eq 1 ]; then
-	quietflag=""
+	quietflag="-V"
 else
 	quietflag="-q"
 fi
