@@ -40,8 +40,8 @@ eval "$(grep -h -- \
 	"$HOME/.config/zsh/.zshenv" "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.config/zsh/.zshrc" \
 	"$HOME/.pam_environment" 2>/dev/null)"
 
-# For non-interactive shell (e.g. cron job) run only when the GPG key (in $GNUPGHOME or pass --homedir) is unlocked
-tty -s || (echo "dummy" | timeout 5 gpg --sign --batch --pinentry-mode error -o /dev/null > /dev/null 2>&1) || { echo "GPG key is locked; cannot retrieve mail password. Unlock with: gpg --sign --batch -o /dev/null <(echo test)"; exit 1; }
+# For non-interactive shell (e.g. cron job, launchd) run only when the GPG key is unlocked. Allow pinentry so e.g. pinentry-mac can read the macOS Keychain silently; the 5s timeout still bounds it if pinentry would block.
+tty -s || (echo "dummy" | timeout 5 gpg --sign --batch -o /dev/null > /dev/null 2>&1) || { echo "GPG key is locked; cannot retrieve mail password. Unlock with: gpg --sign -o /dev/null <(echo test)"; exit 1; }
 
 export GPG_TTY="$(tty)"
 
